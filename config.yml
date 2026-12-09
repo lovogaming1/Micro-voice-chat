@@ -1,0 +1,13 @@
+# Port that serves the phone web page
+http-port: 8080
+# Port for the audio WebSocket (phone -> server)
+ws-port: 8081
+bind-address: "0.0.0.0"
+
+# IMPORTANT: browsers only allow microphone access on HTTPS pages.
+# Put both ports behind HTTPS (Cloudflare Tunnel, Caddy, nginx...) and set the PUBLIC urls here.
+public-http-url: "https://voice.example.com"
+public-ws-url: "wss://voice-ws.example.com"
+
+# Blocks within which players can hear each other
+hear-distance: 48
