@@ -1,0 +1,56 @@
+
+name: Build PhoneVoice Plugin
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Prepare project folders
+        run: |
+          mkdir -p src/main/java/dev/phonevoice
+          mkdir -p src/main/resources
+          cp PhoneVoicePlugin.java src/main/java/dev/phonevoice/
+          cp VoiceSocketServer.java src/main/java/dev/phonevoice/
+          cp config.yml src/main/resources/
+          cp index.html src/main/resources/
+          cat > src/main/resources/plugin.yml <<'EOF'
+          name: PhoneVoice
+          version: 0.1.0
+          main: dev.phonevoice.PhoneVoicePlugin
+          api-version: "1.21"
+          commands:
+            phonevoice:
+              description: Phone voice chat commands
+              usage: /phonevoice
+              aliases: [pv, vc]
+              permission: phonevoice.use
+          permissions:
+            phonevoice.use:
+              default: true
+          EOF
+
+      - name: Build JAR
+        run: mvn --batch-mode clean package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhoneVoice-plugin
+          path: target/*.jar
+          
